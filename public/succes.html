@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    
+    <title>¡Logrado, reina! 💖</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <meta property="og:title" content="¡Lo lograste con Lú! 🥳">
+    <meta property="og:description" content="Tu camino al éxito ha comenzado. Prepárate para brillar.">
+    <meta property="og:image" content="https://remoto.lat/preview.jpg">
+
+    <style>
+        /* Твои стили для success.html */
+        /* --- СТИЛИ --- */
+        :root {
+            --primary: #ff4081;
+            --text-box-bg: rgba(0, 0, 0, 0.1);
+            --font-main: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden;
+            background-color: #000;
+            font-family: var(--font-main);
+            color: white;
+        }
+
+        #app {
+            position: relative;
+            width: 100%;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        #visual-layer {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-size: cover;
+            background-position: center;
+            z-index: 1;
+            /* Начальная картинка */
+            background-image: url('./img/success.webp'); 
+        }
+
+        .overlay {
+            position: absolute; top: 0; left: 0; 
+            width: 100%; height: 100%;
+            background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 50%);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        #ui-container {
+            position: relative;
+            z-index: 5;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            padding-bottom: max(20px, env(safe-area-inset-bottom));
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        #dialogue-box {
+            background: var(--text-box-bg);
+            border-top: 1px solid rgba(255,255,255,0.1); 
+            backdrop-filter: blur(5px); 
+            -webkit-backdrop-filter: blur(5px); 
+            border-radius: 16px;
+            padding: 15px 20px; 
+            min-height: 100px; 
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3); 
+        }
+
+        #speaker-name {
+            color: var(--primary);
+            font-size: 1.1rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        #text-content {
+            font-size: 1.1rem;
+            line-height: 1.4;
+            color: #fff;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.9), 0 0 2px rgba(0,0,0,1);
+            font-weight: 500; 
+        }
+
+        .cursor::after {
+            content: '▋';
+            display: inline-block;
+            margin-left: 4px;
+            color: var(--primary);
+            animation: blink 1s infinite;
+        }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+        #choice-btn {
+            background: linear-gradient(135deg, #ff4081 0%, #ff79b0 100%);
+            border: none;
+            color: white;
+            padding: 18px 20px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 12px;
+            width: 100%;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 64, 129, 0.4);
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.5s ease;
+            text-align: center;
+            pointer-events: none;
+            outline: none; 
+        }
+
+        #choice-btn.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+        
+        #choice-btn.done {
+            background: #333; 
+            color: #888; 
+            box-shadow: none;
+            transform: scale(0.98) !important; 
+            cursor: default;
+        }
+
+        @media (min-width: 1024px) {
+            #ui-container { margin-bottom: 40px; }
+            #text-content { font-size: 1.3rem; }
+            #choice-btn:not(.done):hover { transform: scale(1.02); filter: brightness(1.1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app">
+        <div id="visual-layer"></div>
+        <div class="overlay"></div>
+
+        <div id="ui-container">
+            <div id="dialogue-box">
+                <div id="speaker-name">Lú</div>
+                <div id="text-content"><span id="typed-text"></span><span class="cursor"></span></div>
+            </div>
+
+            <button id="choice-btn" onclick="handleFinalClick()">"¡Qué emoción! Estaré pendiente. 📲"</button>
+        </div>
+    </div>
+
+    <script>
+        // ТЕКСТ СООБЩЕНИЯ
+        const finalMessage = "¡LO HICISTE, MI REINA! 🥳 Ya recibimos tu formulario y déjame decirte: ¡eres una valiente! Ahora solo relájate y mantén tu celular cerca. Mi equipo y yo revisaremos todo y te contactaremos súper rápido para nuestra entrevista. ¡Prepárate, porque tu nueva vida de lujos empieza YA! 💖✨";
+        
+        const els = {
+            textSpan: document.getElementById('typed-text'),
+            cursor: document.querySelector('.cursor'),
+            btn: document.getElementById('choice-btn')
+        };
+
+        // 1. Логика выбора фона
+        function updateBackground() {
+            const visualLayer = document.getElementById('visual-layer');
+            
+            if (window.innerWidth > 768) {
+                // Исправлен путь: добавлено /img/
+                visualLayer.style.backgroundImage = "url('./img/success_pc.webp')";
+            } else {
+                visualLayer.style.backgroundImage = "url('./img/success.webp')";
+            }
+        }
+
+        // Запуск при загрузке
+        window.onload = () => {
+            updateBackground();
+            startTyping(finalMessage);
+        };
+
+        // Следим за изменением размера экрана
+        window.addEventListener('resize', updateBackground);
+
+        function startTyping(text) {
+            let i = 0;
+            const timer = setInterval(() => {
+                els.textSpan.textContent += text.charAt(i);
+                i++;
+                if (i >= text.length) {
+                    clearInterval(timer);
+                    els.cursor.style.display = 'none';
+                    showButton();
+                }
+            }, 30); 
+        }
+
+        function showButton() {
+            els.btn.classList.add('visible');
+        }
+
+        function handleFinalClick() {
+            if (els.btn.classList.contains('done')) return;
+
+            els.btn.classList.add('done');
+            els.btn.innerText = "¡Listo! Nos vemos pronto. 💖";
+            
+            // ЗАПУСК КОНФЕТТИ
+            confetti({
+                particleCount: 150, 
+                spread: 100,        
+                origin: { y: 0.8 }, 
+                colors: ['#ff4081', '#ffffff', '#FFD700'], 
+                disableForReducedMotion: true 
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    
+    <title>Lú | Tu nueva vida de lujo ✨</title>
+
+    <meta property="og:title" content="Lú | Tu nueva vida de lujo ✨">
+    <meta property="og:description" content="Descubre cómo transformar tu vida con Lú. Sin inversión, solo tu talento.">
+    <meta property="og:image" content="https://remoto.lat/preview.jpg">
+    <meta property="og:type" content="website">
+
+    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96">
+    <link rel="icon" type="image/png" href="/favicon-32x32.png" sizes="32x32">
+    <link rel="icon" type="image/png" href="/favicon-16x16.png" sizes="16x16">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="shortcut icon" href="/favicon.ico">
+    
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
+
+    <style>
+        /* --- 1. CONFIGURACIÓN Y RESET --- */
+        :root {
+            --primary: #ff4081; 
+            --bg-overlay: rgba(0, 0, 0, 0.6); 
+            --text-box-bg: rgba(0, 0, 0, 0.1);
+            --font-main: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden;
+            background-color: #000;
+            font-family: var(--font-main);
+            color: white;
+        }
+
+        /* --- 2. СЦЕНА (ВЕСЬ ЭКРАН) --- */
+        #app {
+            position: relative;
+            width: 100%;
+            height: 100dvh; 
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end; 
+        }
+
+        #visual-layer {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-size: cover;
+            background-position: center;
+            transition: opacity 0.6s ease-in-out;
+            z-index: 1;
+        }
+
+        .overlay {
+            position: absolute; top: 0; left: 0; 
+            width: 100%; height: 100%;
+            background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 50%);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        #progress-bar {
+            position: absolute; top: 0; left: 0; width: 100%; height: 4px;
+            background: rgba(255,255,255,0.1);
+            z-index: 10;
+        }
+        #progress-fill {
+            height: 100%; width: 0%;
+            background: var(--primary);
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        /* --- 3. ИНТЕРФЕЙС (UI) --- */
+        #ui-container {
+            position: relative;
+            z-index: 5;
+            width: 100%;
+            max-width: 800px; 
+            margin: 0 auto;
+            padding: 20px;
+            padding-bottom: max(20px, env(safe-area-inset-bottom));
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        #dialogue-box {
+			background: var(--text-box-bg);
+            border-top: 1px solid rgba(255,255,255,0.1); 
+            backdrop-filter: blur(5px); 
+            -webkit-backdrop-filter: blur(5px); 
+            border-radius: 16px;
+            padding: 15px 20px; 
+            min-height: 100px; 
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3); 
+        }
+
+        #speaker-name {
+            color: var(--primary);
+            font-size: 1.1rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        #text-content {
+			font-size: 1.1rem;
+            line-height: 1.4;
+            color: #fff;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.9), 0 0 2px rgba(0,0,0,1);
+            font-weight: 500; 
+        }
+
+        .cursor::after {
+            content: '▋';
+            display: inline-block;
+            margin-left: 4px;
+            color: var(--primary);
+            animation: blink 1s infinite;
+        }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+        #choice-btn {
+            background: linear-gradient(135deg, #ff4081 0%, #ff79b0 100%);
+            border: none;
+            color: white;
+            padding: 18px 20px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 12px;
+            width: 100%;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 64, 129, 0.4);
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.5s ease;
+            text-align: center;
+            pointer-events: none; 
+        }
+
+        #choice-btn.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        #choice-btn.pulsing {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 64, 129, 0.7); }
+            70% { transform: scale(1.02); box-shadow: 0 0 0 10px rgba(255, 64, 129, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 64, 129, 0); }
+        }
+
+        @media (min-width: 1024px) {
+            #ui-container {
+                margin-bottom: 40px;
+            }
+            #text-content {
+                font-size: 1.3rem;
+            }
+            #choice-btn:hover {
+                transform: scale(1.02);
+                filter: brightness(1.1);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="progress-bar"><div id="progress-fill"></div></div>
+
+    <div id="app">
+        <div id="visual-layer"></div>
+        <div class="overlay"></div>
+
+        <div id="ui-container">
+            <div id="dialogue-box" onclick="tryFinishTyping()">
+                <div id="speaker-name">Lú</div>
+                <div id="text-content"><span id="typed-text"></span><span class="cursor"></span></div>
+            </div>
+
+            <button id="choice-btn" onclick="nextStep()"></button>
+        </div>
+    </div>
+
+    <script>
+        const SCENARIO = [
+            { id: 1, text: "¡Ay, nena! Te veo esa carita y ya sé... ¿Otra vez el lunes y tú con la cuenta en ceros? 💸 Me rompe el corazón verte así, ¡no es justo!", btn: "¡Tal cual! Ya no puedo más... 😩", img: "./img/01.webp" },
+            { id: 2, text: "Te entiendo tanto... Yo estuve ahí. Mirando los precios en el súper, rezando para que la tarjeta no rebote y sintiendo que la vida se me escapaba en un trabajo de 8 a 6 que no paga ni el maquillaje.", btn: "Es una pesadilla, Lu. Cuéntame.", img: "./img/02.webp" },
+            { id: 3, text: "¿Sabes qué es lo peor? Que en nuestras ciudades nos dicen que \"así es la vida\", que hay que aguantar. ¡Mentira! 🙅‍♀️ Tú naciste para ser reina, no para contar centavos.", btn: "¡Exacto! Merezco algo mejor ✨", img: "./img/03.webp" },
+            { id: 4, text: "Escucha bien: yo encontré una salida. Y no, no es nada raro ni peligroso. Es algo 100% legal, profesional y, sobre todo, ¡donde tú mandas!", btn: "¿Legal? ¡Dime ya qué es! 😱", img: "./img/04.webp" },
+            { id: 5, text: "Es una oportunidad para chicas con chispa, como tú. Una forma de conectar con el mundo y que te paguen lo que realmente vales. Mi vida cambió 180 grados, ¡mírame ahora! 💅", btn: "¡Te ves radiante! Quiero eso.", img: "./img/05.webp" },
+            { id: 6, text: "Pero antes de que sigamos... esto es un negocio serio, para mujeres decididas que quieren libertad financiera de verdad. No es un juego de niñas.", btn: "Estoy lista, ¡habla claro!", img: "./img/06.webp" },
+            { id: 7, text: "¡Eso! Me encanta esa energía. 🔥 Pero tenemos que ser súper responsables aquí. Regla de oro del club de Lu... ", btn: "¿Cuál es la regla?", img: "./img/07.webp" },
+            { id: 8, text: "¡STOP! ✋ Antes de soltarte toda la sopa y hablar de miles de dólares... necesito que seas 100% honesta conmigo: ¿Ya tienes tus 18 años cumplidos?", btn: "¡Sí, soy mayor de edad! 🔞", img: "./img/08.webp" },
+            { id: 9, text: "¡Perfecto, nena! No quería asustarte, pero en este mundo de adultos hacemos las cosas bien o no las hacemos. Ahora sí... prepárate, porque lo que viene te va a volar la cabeza. 🤯 ", btn: "¡Suéltalo todo! ¡Estoy lista! 🚀", img: "./img/09.webp" },
+            { id: 10, text: "Imagina esto: despertarte, ver tu celular y que no sea una notificación de cobranza, sino un depósito de $500 dólares... ¡solo por lo que hiciste ayer! 💸", btn: "¡Sería un sueño hecho realidad! 😍", img: "./img/10.webp" },
+            { id: 11, text: "No es un sueño, reina, es matemática pura. Hablo de ganar entre $3,000 y $5,000 USD al mes. Sí, leíste bien. ¡En dólares, no en devaluados pesos! 📈 ", btn: "¿Tanto? ¡Eso es una fortuna! 😱", img: "./img/11.webp" },
+            { id: 12, text: "¡Es la magia del Streaming Internacional! 🌍 Tú transmites desde tu espacio, y te ven personas de todo el mundo (sobre todo gringos con billeteras gordas) que valoran tu tiempo y tu compañía. ", btn: "¡Wow! ¿Y qué tengo que hacer?", img: "./img/12.webp" },
+            { id: 13, text: "Solo necesitas ser tú misma. Reír, bailar, conversar... ser esa mujer magnética que ya eres. ¡El mundo está loco por las latinas, somos puro fuego! 🔥", btn: "¡Eso me sobra! Jajaja 💃", img: "./img/13.webp" },
+            { id: 14, text: "Pero ojo, no buscamos a cualquiera. Estamos armando un Dream Team y yo te puse el ojo a ti porque tienes ese algo especial que traspasa la cámara. ✨ ", btn: "¿En serio lo crees, Lu? 👀", img: "./img/14.webp" },
+            { id: 15, text: "¡Lo sé! Y no te vamos a soltar la mano. Queremos que seas nuestra próxima estrella. Imagina liquidar todas tus deudas en el primer mes...", btn: "¡Daría lo que fuera por esa paz! 🕊️", img: "./img/15.webp" },
+            { id: 16, text: "Pues deja de dar \"lo que fuera\" y empieza a dar el paso. Porque la plata está ahí, esperando a que vayas por ella. ¿Te da nervios? ¡Normal! Pero aquí nadie brilla sola. 💎", btn: "¡Cuéntame cómo me ayudan! 🤝", img: "./img/16.webp" },
+            { id: 17, text: "¡Oye! Pero ni creas que te voy a dejar solita peleando con cables y configuraciones aburridas. ¡Ni de chiste, bombón! 🙅‍♀️ ", btn: "¿Ah, no? Pensé que era difícil...", img: "./img/17.webp" },
+            { id: 18, text: "¡Para nada! Vas a tener a tu propio Operador Remoto. Es como un ángel guardián tecnológico que te conecta a todas las plataformas del mundo a la vez. 🌎 ", btn: "¡Wow! ¿En todo el mundo?", img: "./img/18.webp" },
+            { id: 19, text: "Tú solo presionas un botón de \"Play\" en tu cel o laptop, ¡y listo! Él configura las luces y el software para que te veas como una estrella de televisión. ✨ ", btn: "¡Quiero brillar así! 🤩", img: "./img/19.webp" },
+            { id: 20, text: "Y ni te preocupes por los pesados. Tu operador cuida el chat y limpia a los haters antes de que tú los veas. Tú solo a lo tuyo: ¡ser una reina! 💅 ", btn: "¡Qué alivio! Cero dramas.", img: "./img/20.webp" },
+            { id: 21, text: "¡Pero espera, que hay más! Tendrás un equipo de marketing dedicado solo a TI. Van a crear tu marca y manejar tus redes sociales como si fueras una celebridad. 📸 ", btn: "¡¿Me van a hacer famosa?!", img: "./img/21.webp" },
+            { id: 22, text: "¡Claro! Vamos por esos decenas de miles de seguidores. Tu única chamba es posar y disfrutar, ¡nosotros te hacemos viral! 🚀 ", btn: "¡No me lo puedo creer! 😱", img: "./img/22.webp" },
+            { id: 23, text: "Además, te abriremos tu página exclusiva para vender tus fotos y videos. Es como tener una tienda que factura mientras tú duermes. 💤💰 ", btn: "¡Dinero mientras duermo! ¡Sí!", img: "./img/23.webp" },
+            { id: 24, text: "Y no estarás contestando mensajes todo el día, ¡qué flojera! Un equipo experto se encarga de las ventas y de consentir a tus fans. ¡Tú solo recibes las ganancias! 💸 ", btn: "¡Es el equipo de mis sueños! ✨", img: "./img/24.webp" },
+            { id: 25, text: "En resumen, nena: tú eres la CEO, la cara bonita y el talento. Nosotros somos el motor que te lleva a la cima. ¿Lista para que el mundo sepa quién eres? 👑 ", btn: "¡Nací lista! ¡Vamos por todo! 🔥", img: "./img/25.webp" },
+            { id: 26, text: "¡Oye! Cierra los ojos un segundo... Imagina que el dinero ya NO es un problema. Que puedes entrar a cualquier tienda y comprarte lo que quieras sin mirar el precio. 🛍️", btn: "¡Uff, sería un sueño hecho realidad!", img: "./img/26.webp" },
+            { id: 27, text: "Tengo una amiga, Sofi... en su primer año le compró una casa hermosa a su mamá. ¡La sacó de trabajar para siempre! Eso es ser una verdadera reina. 👑", btn: "¡Qué increíble! Yo quiero hacer lo mismo.", img: "./img/27.webp" },
+            { id: 28, text: "Y ni te cuento de Vale... conoció a un gringo divino por la plataforma que la trata como una diosa. ¡Ahora vive en una mansión en Miami y viaja en jet privado! ✈️ ", btn: "¡No puede ser! ¿En serio? 😍", img: "./img/28.webp" },
+            { id: 29, text: "Lo más rico de todo es que tú tienes el control. Si mañana decides que ya ganaste suficiente y quieres retirarte a vivir de tus rentas... ¡puedes hacerlo! Eres libre. 🕊️", btn: "¡Eso es lo que más necesito: LIBERTAD!", img: "./img/29.webp" },
+            { id: 30, text: "Imagina tu pasaporte lleno de sellos: París, Dubái, Nueva York... No más vacaciones en el patio de la casa, nena. ¡El mundo es tu patio de juegos! 🌍", btn: "¡Prepara mis maletas porque me voy! 🧳", img: "./img/30.webp" },
+            { id: 31, text: "No es solo el dinero, es el poder de que NADIE te vuelva a decir qué hacer. Es convertirte en esa mujer independiente que todos admiran y envidian un poquito. 😉", btn: "¡Sí! Quiero ser esa mujer empoderada.", img: "./img/31.webp" },
+            { id: 32, text: "Esa vida está ahí, a un clic de distancia. Solo falta que te lo creas, porque yo ya lo creo por ti. ¿Te ves brillando en la cima conmigo? 🌟", btn: "¡Dime qué hago para empezar ya mismo!", img: "./img/32.webp" },
+            { id: 33, text: "¡Pérate, nena! Que ya te veo la carita... Estás pensando: \"Lu, todo suena divino, pero ¿y si mi vecino el chismoso o mi ex me ven?\" ✋", btn: "¡Exacto! Me muero de la vergüenza...", img: "./img/33.webp" },
+            { id: 34, text: "¡Ni loca! Tenemos tecnología de punta: Geobloqueo. Podemos ocultar tu señal para que NADIE en tu ciudad o país sepa que existes. ¡Serás invisible para ellos! 🚫", btn: "¡Uff, qué alivio! ¡Eso cambia todo!", img: "./img/34.webp" },
+            { id: 35, text: "Además, aquí nadie usa su nombre real. Te inventamos un nombre artístico súper fashion y listo. Tu identidad queda bajo llave, reina. ¡Es nuestro secreto! 🤫", btn: "¡Me encanta! Seré una mujer misteriosa.", img: "./img/35.webp" },
+            { id: 36, text: "Y sobre la plata... cero dramas legales. Todo es 100% legal y te pagamos por medios súper discretos: directo a tu tarjeta o en Crypto. Tú decides cómo recibir tus miles. 💸", btn: "¡Mejor imposible! Todo seguro.", img: "./img/36.webp" },
+            { id: 37, text: "Aquí cuidamos a nuestras chicas como si fueran oro, porque ¡lo son! No eres una empleada, eres parte de mi familia y a mi familia nadie la toca. 🛡️", btn: "Contigo me siento segura, Lu.", img: "./img/37.webp" },
+            { id: 38, text: "¡Oye! Y que no se te ocurra que esto es una estafa donde pides plata para \"empezar\". 🛑 ", btn: "¿Me van a pedir dinero? 🤔", img: "./img/38.webp" },
+            { id: 39, text: "¡Jamás! Aquí no te pedimos ni un centavo. Quien te pida plata por trabajo es un estafador. ¡Fuchi!. 🛑 ", btn: "¡Menos mal! Ya me asustaba.", img: "./img/39.webp" },
+            { id: 40, text: "Nosotros invertimos en TI porque vas a ser una estrella. Guarda tu billetera, nena. 😉", btn: "¡Ese trato me encanta!", img: "./img/40.webp" },
+            { id: 41, text: "Solo falta una cosa... Quiero conocerte. ¿Te animas a dar el paso?", btn: "¡Dime cómo empezamos!", img: "./img/41.webp" },
+            { id: 42, text: "Dale clic abajo y llena el formulario. Es tu pase VIP a una entrevista gratis conmigo. 😉", btn: "¡Llenando el formulario ahora! 📝", img: "./img/42.webp" },
+            { id: 43, text: "¡Hazlo por ti, reina! Por esa casa y esa libertad. ¡Súbete al tren de la fortuna! 🚂💰", btn: "¡No dejaré pasar esto!", img: "./img/43.webp" },
+            { id: 44, text: "¡Nos vemos del otro lado, bombón! ¡Te quiero ver triunfar! 💖", btn: "¡Gracias, Lu! ¡Vamos con todo!", img: "./img/44.webp" }
+        ];
+
+        let currentStep = 0;
+        let isTyping = false;
+        let typeTimer = null;
+        let fullText = "";
+
+        const els = {
+            visual: document.getElementById('visual-layer'),
+            textSpan: document.getElementById('typed-text'),
+            btn: document.getElementById('choice-btn'),
+            progress: document.getElementById('progress-fill'),
+            cursor: document.querySelector('.cursor')
+        };
+
+        window.onload = () => {
+            renderStep(0);
+        };
+
+        function renderStep(index) {
+            if (index >= SCENARIO.length) {
+                return;
+			}
+            // --- ПРЕДЗАГРУЗКА СЛЕДУЮЩЕГО ШАГА ---
+		const nextIndex = index + 1;
+		if (nextIndex < SCENARIO.length) {
+        const nextStep = SCENARIO[nextIndex];
+        let nextImg = nextStep.img;
+        
+        // Если мы на ПК, сразу предзагружаем PC-версию
+        if (window.innerWidth > 768) {
+            nextImg = nextImg.replace(".webp", "_pc.webp");
+        }
+
+        const preloadLink = document.createElement("link");
+        preloadLink.rel = "preload";
+        preloadLink.as = "image";
+        preloadLink.href = nextImg;
+        document.head.appendChild(preloadLink);
+    		}
+
+            const step = SCENARIO[index];
+
+            // Адаптивная картинка
+            let imagePath = step.img;
+            if (window.innerWidth > 768) {
+                imagePath = imagePath.replace(".webp", "_pc.webp");
+            }
+
+            els.visual.style.opacity = 0;
+            setTimeout(() => {
+                els.visual.style.backgroundImage = `url('${imagePath}')`;
+                els.visual.style.opacity = 1;
+            }, 300);
+
+            els.textSpan.innerHTML = "";
+            els.btn.className = ""; 
+            els.btn.innerText = step.btn;
+            
+            const progressPct = ((index + 1) / SCENARIO.length) * 100;
+            els.progress.style.width = `${progressPct}%`;
+
+            fullText = step.text;
+            startTyping(fullText);
+        }
+
+        function startTyping(text) {
+            isTyping = true;
+            els.cursor.style.display = 'inline-block';
+            let i = 0;
+            if (typeTimer) clearInterval(typeTimer);
+
+            typeTimer = setInterval(() => {
+                els.textSpan.textContent += text.charAt(i);
+                i++;
+                if (i >= text.length) {
+                    finishTyping();
+                }
+            }, 25); 
+        }
+
+        function finishTyping() {
+            clearInterval(typeTimer);
+            els.textSpan.textContent = fullText;
+            isTyping = false;
+            els.cursor.style.display = 'none';
+            showButton();
+        }
+
+        function tryFinishTyping() {
+            if (isTyping) {
+                finishTyping();
+            }
+        }
+
+        function showButton() {
+            els.btn.classList.add('visible');
+            
+            setTimeout(() => {
+                if (els.btn.classList.contains('visible')) {
+                    els.btn.classList.add('pulsing');
+                }
+            }, 5000);
+        }
+
+		function nextStep() {
+            if (currentStep === SCENARIO.length - 1) {
+                window.location.href = "https://tally.so/r/NpXxAb"; 
+                return;
+            }
+
+            currentStep++;
+            renderStep(currentStep);
+        }
+
+    </script>
+</body>
+</html>
